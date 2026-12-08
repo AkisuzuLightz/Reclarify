@@ -164,7 +164,9 @@ Empty ──拖入/选择──> Loading ──> Editing ──渲染──> Ren
 
 按钮图标：`assets/icons/*.svg`，24×24 viewBox、单色（`currentColor`）、线宽 2 的基础元素。加载时把 `currentColor` 替换为按钮文字色（主按钮白、次要按钮深灰），按 16/20/24/32/40/48 生成 QIcon。资源缺失时按钮退回纯文字。
 
-程序图标：`assets/icons/main.ico`，同时用于窗口图标和 exe 图标（打包 `--icon`）。**已知例外**：该 ico 的 16–48 帧是浅灰线条、64 帧以上才是纯黑，所以标题前的 24px 图标改为取最大帧再平滑缩小，保证清晰（`icons.app_icon_pixmap()`）。不要对 .ico 本身做修改。
+程序图标：`assets/icons/main.ico`，用于窗口图标（`QApplication.setWindowIcon`）和 exe 图标（打包 `--icon`），代码直接按尺寸取原生帧。
+
+标题 logo：`assets/pic/title_pic.png`（1024×1024），显示在「Reclarify」标题左侧，高度 26px，等比平滑缩放（`icons.title_logo_pixmap()`）。资源缺失时自动省略，标题左移。
 
 ## 6. 导入与渲染
 

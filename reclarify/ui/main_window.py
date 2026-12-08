@@ -20,7 +20,7 @@ from ..model import (LevelsParams, Project, load_project, project_path_for,
                      save_project)
 from ..renderer import PdfDocument, PdfError, PdfPasswordError, open_pdf
 from . import button_icons, theme
-from .icons import app_icon_pixmap
+from .icons import title_logo_pixmap
 from .canvas import Canvas
 from .dialogs import (ExportProgress, choose, confirm_apply_all,
                       error as show_error, info as show_info,
@@ -34,6 +34,7 @@ THUMB_DPI = 34.0
 JPEG_QUALITY = 92
 EXPORT_DPI = 300.0
 HEADER_BUTTON_W = 120   # 顶栏按钮统一宽度
+HEADER_LOGO_H = 26      # 标题左侧 logo 高度
 
 
 # ---------------------------------------------------------------- 线程
@@ -369,10 +370,10 @@ class MainWindow(QMainWindow):
         self.lbl_file.setStyleSheet(f"color: {theme.SUB};")
 
         logo = QLabel()
-        logo_pm = app_icon_pixmap(24)
+        logo_pm = title_logo_pixmap(HEADER_LOGO_H)
         if logo_pm is not None:
             logo.setPixmap(logo_pm)
-            logo.setFixedSize(24, 24)
+            logo.setFixedSize(logo_pm.size())
             logo.setStyleSheet("background: transparent;")
             lay.addWidget(logo)
 
