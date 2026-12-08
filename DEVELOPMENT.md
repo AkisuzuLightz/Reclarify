@@ -1,6 +1,6 @@
 # 开发说明
 
-面向开发者。功能与使用说明见 [README.md](README.md)，设计细节与实现笔记见 [SPEC.md](SPEC.md)。
+面向开发者。功能与使用说明见 [README.md](README.md)。
 
 ## 环境
 
