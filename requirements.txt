@@ -1,0 +1,6 @@
+# 运行时依赖（由 tools/fetch_deps.py 解压到 vendor/，不需要 pip install）
+pymupdf==2.2
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1
+numpy>=2.0
+Pillow>=11

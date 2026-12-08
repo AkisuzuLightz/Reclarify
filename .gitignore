@@ -1,0 +1,19 @@
+# 依赖与运行时产物
+vendor/
+.appdata/
+.tmp/
+.build_tmp/
+__pycache__/
+*.pyc
+
+# 打包
+build/
+dist/
+*.spec
+
+# 测试与运行产物
+samples/
+design/*.png
+tests/_tmp_roundtrip/
+reclarify_selftest.log
+reclarify_selftest.pdf
