@@ -50,6 +50,9 @@ def main() -> int:
         "--workpath", work,
         "--specpath", work,
     ]
+    icon_file = os.path.join(ROOT, "assets", "icons", "main.ico")
+    if os.path.exists(icon_file):
+        args += ["--icon", icon_file]
     print("PyInstaller", " ".join(args), flush=True)
     PyInstaller.__main__.run(args)
 

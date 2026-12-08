@@ -13,7 +13,7 @@ ICON_RENDER = "render"      # 渲染 PDF
 ICON_SAVE = "save"          # 保存到…
 ICON_AUTO = "auto"          # 自动
 ICON_RESET = "reset"        # 重置本页
-ICON_APPLY = "apply_all"    # 全部应用
+ICON_APPLY = "copy"         # 全部应用（叠放/复制）
 
 
 def _color_for(button: QPushButton) -> str:

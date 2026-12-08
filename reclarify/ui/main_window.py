@@ -32,6 +32,7 @@ PREVIEW_DPI = 150.0
 THUMB_DPI = 34.0
 JPEG_QUALITY = 92
 EXPORT_DPI = 300.0
+HEADER_BUTTON_W = 120   # 顶栏按钮统一宽度
 
 
 # ---------------------------------------------------------------- 线程
@@ -211,6 +212,7 @@ class DragTile(QWidget):
 class DoneView(QWidget):
     backRequested = Signal()
     openFolderRequested = Signal()
+    openNewRequested = Signal()
     draggedOut = Signal()
 
     def __init__(self, parent=None):
@@ -234,12 +236,19 @@ class DoneView(QWidget):
         lay.addSpacing(20)
         lay.addWidget(self.title)
 
-        self.sub = QLabel("或点击「保存到…」选择位置")
+        self.sub = QLabel("或点击「保存到…」选择位置，也可拖入新 PDF 开始新的编辑")
         self.sub.setFont(theme.font(theme.SIZE_BODY))
         self.sub.setStyleSheet(f"color: {theme.SUB};")
         self.sub.setAlignment(Qt.AlignCenter)
         lay.addSpacing(6)
         lay.addWidget(self.sub)
+
+        self.open_new = QPushButton("打开新 PDF")
+        self.open_new.setObjectName("ghost")
+        self.open_new.setCursor(Qt.PointingHandCursor)
+        self.open_new.setFocusPolicy(Qt.NoFocus)
+        self.open_new.setFixedHeight(30)
+        self.open_new.clicked.connect(self.openNewRequested)
 
         self.back = QPushButton("← 返回调整")
         self.back.setObjectName("ghost")
@@ -256,9 +265,10 @@ class DoneView(QWidget):
         self.open_folder.clicked.connect(self.openFolderRequested)
 
         links = QHBoxLayout()
-        links.setSpacing(24)
+        links.setSpacing(20)
         links.addStretch(1)
         links.addWidget(self.open_folder)
+        links.addWidget(self.open_new)
         links.addWidget(self.back)
         links.addStretch(1)
 
@@ -364,13 +374,13 @@ class MainWindow(QMainWindow):
 
         self.btn_open = QPushButton("打开 PDF")
         self.btn_open.setObjectName("secondary")
-        self.btn_open.setFixedSize(120, 30)
+        self.btn_open.setFixedSize(HEADER_BUTTON_W, 30)
         self.btn_open.setCursor(Qt.PointingHandCursor)
         self.btn_open.setFocusPolicy(Qt.NoFocus)
 
         self.btn_export = QPushButton("渲染 PDF")
         self.btn_export.setObjectName("primary")
-        self.btn_export.setFixedSize(108, 30)
+        self.btn_export.setFixedSize(HEADER_BUTTON_W, 30)
         self.btn_export.setCursor(Qt.PointingHandCursor)
         self.btn_export.setFocusPolicy(Qt.NoFocus)
         self.btn_export.setEnabled(False)
@@ -394,6 +404,7 @@ class MainWindow(QMainWindow):
         self.levels.applyAllRequested.connect(self._on_apply_all)
         self.done.backRequested.connect(self._back_to_editor)
         self.done.openFolderRequested.connect(self._open_output_folder)
+        self.done.openNewRequested.connect(self._open_new_from_done)
         self.done.draggedOut.connect(self._mark_output_saved)
 
     # ---- 状态 ----
@@ -748,6 +759,18 @@ class MainWindow(QMainWindow):
     def _open_output_folder(self) -> None:
         if self._output_path and os.path.exists(self._output_path):
             QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(self._output_path)))
+
+    def _open_new_from_done(self) -> None:
+        """完成态直接打开新 PDF：先把未保存的结果处理掉，避免悄悄丢弃。"""
+        if self._has_unsaved_output():
+            choice = unsaved_choice(self)
+            if choice == "cancel":
+                return
+            if choice == "save" and not self._save_as():
+                return
+        cleanup_session(self._output_path)
+        self._output_path = None
+        self.open_dialog()
 
     # ---- 存档 ----
     def _save_project(self) -> None:

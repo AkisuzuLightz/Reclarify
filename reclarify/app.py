@@ -107,6 +107,11 @@ def main(argv: list[str] | None = None) -> int:
     app.setFont(theme.font(theme.SIZE_BODY))
     app.setStyleSheet(theme.STYLESHEET)
 
+    from .ui.icons import app_icon
+    icon = app_icon()
+    if icon is not None:
+        app.setWindowIcon(icon)
+
     window = MainWindow()
     window.show()
 

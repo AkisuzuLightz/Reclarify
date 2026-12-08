@@ -103,3 +103,19 @@ class IconCache:
 
 
 CACHE = IconCache()
+
+
+def app_icon() -> QIcon | None:
+    """程序图标：优先 assets/icons/main.ico，退回 assets/app/reclarify.png。"""
+    candidates = [
+        ("icons", "main.ico"),
+        ("app", "reclarify.png"),
+        ("app", "reclarify.ico"),
+    ]
+    for folder, name in candidates:
+        path = os.path.join(assets_dir(), folder, name)
+        if os.path.exists(path):
+            icon = QIcon(path)
+            if not icon.isNull():
+                return icon
+    return None
