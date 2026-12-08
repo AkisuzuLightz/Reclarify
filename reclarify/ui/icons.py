@@ -121,12 +121,12 @@ def app_icon() -> QIcon | None:
     return None
 
 
-def title_logo_pixmap(size: int) -> QPixmap | None:
-    """标题前的 logo：assets/pic/title_pic.png，按高度等比平滑缩放。"""
+def title_logo_pixmap(height: int) -> QPixmap | None:
+    """标题图：assets/pic/title_pic.png（1920×512 横版字标），按高度等比缩放。"""
     path = os.path.join(assets_dir(), "pic", "title_pic.png")
     if not os.path.exists(path):
         return None
     pm = QPixmap(path)
     if pm.isNull():
         return None
-    return pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    return pm.scaledToHeight(height, Qt.SmoothTransformation)

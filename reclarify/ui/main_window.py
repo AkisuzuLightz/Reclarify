@@ -34,7 +34,7 @@ THUMB_DPI = 34.0
 JPEG_QUALITY = 92
 EXPORT_DPI = 300.0
 HEADER_BUTTON_W = 120   # 顶栏按钮统一宽度
-HEADER_LOGO_H = 26      # 标题左侧 logo 高度
+HEADER_TITLE_H = 32     # 顶栏大标题（title_pic.png）高度
 
 
 # ---------------------------------------------------------------- 线程
@@ -259,7 +259,7 @@ class DoneView(QWidget):
         self.back.setFixedHeight(30)
         self.back.clicked.connect(self.backRequested)
 
-        self.open_folder = QPushButton("打开所在文件夹")
+        self.open_folder = QPushButton("打开临时文件夹")
         self.open_folder.setObjectName("ghost")
         self.open_folder.setCursor(Qt.PointingHandCursor)
         self.open_folder.setFocusPolicy(Qt.NoFocus)
@@ -363,22 +363,24 @@ class MainWindow(QMainWindow):
         lay.setContentsMargins(24, 0, 24, 0)
         lay.setSpacing(8)
 
-        title = QLabel("Reclarify")
-        title.setFont(theme.font(theme.SIZE_TITLE, True))
+        # 大标题整体用 title_pic.png（文字标题不再显示；窗口标题栏仍叫 Reclarify）
+        title_pm = title_logo_pixmap(HEADER_TITLE_H)
+        if title_pm is not None:
+            title = QLabel()
+            title.setPixmap(title_pm)
+            title.setFixedSize(title_pm.size())
+            title.setStyleSheet("background: transparent;")
+            title.setToolTip("Reclarify")
+        else:
+            title = QLabel("Reclarify")
+            title.setFont(theme.font(theme.SIZE_TITLE, True))
+
         self.lbl_file = QLabel("")
         self.lbl_file.setFont(theme.font(theme.SIZE_BODY))
         self.lbl_file.setStyleSheet(f"color: {theme.SUB};")
 
-        logo = QLabel()
-        logo_pm = title_logo_pixmap(HEADER_LOGO_H)
-        if logo_pm is not None:
-            logo.setPixmap(logo_pm)
-            logo.setFixedSize(logo_pm.size())
-            logo.setStyleSheet("background: transparent;")
-            lay.addWidget(logo)
-
         lay.addWidget(title)
-        lay.addSpacing(4)
+        lay.addSpacing(6)
         lay.addWidget(self.lbl_file)
         lay.addStretch(1)
 

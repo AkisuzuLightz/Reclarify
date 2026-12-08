@@ -139,7 +139,7 @@ Empty ──拖入/选择──> Loading ──> Editing ──渲染──> Ren
 - **Empty**：整窗投放区（大加号），侧栏隐藏；顶栏只显示「打开 PDF」，「渲染 PDF」**隐藏**。
 - **Editing**：主界面，顶栏显示「渲染 PDF」。
 - **Rendering**：loading 弹窗（旋转图标 + 进度 + 取消）。
-- **Done**：画布中央显示可拖出的 PDF 图标；顶栏变为「保存到…」，另有「打开所在文件夹」「返回调整」。
+- **Done**：画布中央显示可拖出的 PDF 图标；顶栏变为「保存到…」，另有「打开临时文件夹」「打开新 PDF」「返回调整」。
 
 ### 5.4 预览交互
 
@@ -166,7 +166,7 @@ Empty ──拖入/选择──> Loading ──> Editing ──渲染──> Ren
 
 程序图标：`assets/icons/main.ico`，用于窗口图标（`QApplication.setWindowIcon`）和 exe 图标（打包 `--icon`），代码直接按尺寸取原生帧。
 
-标题 logo：`assets/pic/title_pic.png`（1024×1024），显示在「Reclarify」标题左侧，高度 26px，等比平滑缩放（`icons.title_logo_pixmap()`）。资源缺失时自动省略，标题左移。
+标题 logo：`assets/pic/title_pic.png`（横版字标，当前为 1920×512），**整体替换顶栏的「Reclarify」文字标题**，高 32px 等比缩放（`icons.title_logo_pixmap()`）。资源缺失时退回文字标题。
 
 ## 6. 导入与渲染
 
