@@ -13,7 +13,7 @@ dist/
 
 # 测试与运行产物
 samples/
-design/*.png
+design/
 tests/_tmp_roundtrip/
 reclarify_selftest.log
 reclarify_selftest.pdf
