@@ -5,7 +5,7 @@
 ## 环境
 
 - Python 3.12（64 位）
-- 依赖已解压在 `vendor/`，**不走 pip**。缺失时：
+- 运行时依赖放在 `vendor/`，不走 pip。首次使用或依赖缺失时：
 
 ```bat
 python tools\fetch_deps.py
@@ -35,12 +35,12 @@ src/                源代码（Python 包，名为 src）
     main_window.py   三栏布局、状态机、拖放、渲染线程
 assets/
   icons/           按钮图标（SVG）+ 程序图标 main.ico
-  pic/             标题图 title_pic_shaded.png 等
+  pic/             标题图等
 tools/             依赖下载、示例生成、冒烟测试、打包
 tests/             核心单元测试
-design/            运行截图（不入库）
-vendor/            依赖（不入库）
-dist/              打包产物（不入库）
+design/            运行截图（由 `tools\smoke_ui.py` 生成）
+vendor/            运行时依赖（由 `tools\fetch_deps.py` 下载）
+dist/              打包产物（由 `tools\build_exe.py` 生成）
 ```
 
 ## 运行与测试
