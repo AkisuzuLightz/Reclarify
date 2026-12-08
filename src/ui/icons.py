@@ -122,8 +122,8 @@ def app_icon() -> QIcon | None:
 
 
 def title_logo_pixmap(height: int) -> QPixmap | None:
-    """标题图：assets/pic/title_pic_shaded.png，按高度等比缩放。"""
-    path = os.path.join(assets_dir(), "pic", "title_pic_shaded.png")
+    """标题图：assets/pic/title_pic.png，按高度等比缩放。"""
+    path = os.path.join(assets_dir(), "pic", "title_pic.png")
     if not os.path.exists(path):
         return None
     pm = QPixmap(path)

@@ -17,3 +17,6 @@ design/
 tests/_tmp_roundtrip/
 reclarify_selftest.log
 reclarify_selftest.pdf
+
+#设计说明
+SPEC.md
