@@ -119,3 +119,25 @@ def app_icon() -> QIcon | None:
             if not icon.isNull():
                 return icon
     return None
+
+
+def app_icon_pixmap(size: int) -> QPixmap | None:
+    """取程序图标并缩放到指定尺寸。
+
+    main.ico 的小尺寸帧是浅灰线条、大尺寸帧才是纯黑，所以这里统一从最大帧
+    缩放下来，保证标题栏、任务栏等处清晰锐利（这是刻意保留的例外）。
+    """
+    icon = app_icon()
+    if icon is None:
+        return None
+    best = None
+    for candidate in (256, 128, 64, 48, 32, 24):
+        pm = icon.pixmap(candidate, candidate)
+        if not pm.isNull():
+            best = pm
+            break
+    if best is None:
+        return None
+    if best.width() == size:
+        return best
+    return best.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)

@@ -182,7 +182,7 @@ class Canvas(QWidget):
         p.drawRect(target.adjusted(-0.5, -0.5, 0.5, 0.5))
         self._paint_hints(p)
 
-    HINTS = ("鼠标按住：拖动", "空格：按住看原图", "滚轮：翻页", "Ctrl + 滚轮：缩放")
+    HINTS = ("按住左键：拖动", "按住空格键：原图", "滚轮：翻页", "Ctrl + 滚轮：缩放")
 
     def _paint_hints(self, p: QPainter) -> None:
         if not self._hints_visible:

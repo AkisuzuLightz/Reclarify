@@ -20,6 +20,7 @@ from ..model import (LevelsParams, Project, load_project, project_path_for,
                      save_project)
 from ..renderer import PdfDocument, PdfError, PdfPasswordError, open_pdf
 from . import button_icons, theme
+from .icons import app_icon_pixmap
 from .canvas import Canvas
 from .dialogs import (ExportProgress, choose, confirm_apply_all,
                       error as show_error, info as show_info,
@@ -366,6 +367,14 @@ class MainWindow(QMainWindow):
         self.lbl_file = QLabel("")
         self.lbl_file.setFont(theme.font(theme.SIZE_BODY))
         self.lbl_file.setStyleSheet(f"color: {theme.SUB};")
+
+        logo = QLabel()
+        logo_pm = app_icon_pixmap(24)
+        if logo_pm is not None:
+            logo.setPixmap(logo_pm)
+            logo.setFixedSize(24, 24)
+            logo.setStyleSheet("background: transparent;")
+            lay.addWidget(logo)
 
         lay.addWidget(title)
         lay.addSpacing(4)

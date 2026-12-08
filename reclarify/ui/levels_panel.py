@@ -14,27 +14,37 @@ from .widgets import HistogramWidget, ParamRow
 
 
 class EstimateCard(QFrame):
+    """预计输出：一行数值 + 一行估算说明。"""
+
+    NOTE = "按当前页体积估算，可能有较大误差"
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("card")
         self.setStyleSheet(f"#card {{ background: #F7F8FA; border: 1px solid #EDEFF2;"
                            f" border-radius: 8px; }}")
-        self.setFixedHeight(40)
+        self.setFixedHeight(64)
 
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(16, 0, 16, 0)
-        lay.setSpacing(8)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(16, 9, 16, 9)
+        box.setSpacing(3)
 
+        top = QHBoxLayout()
+        top.setSpacing(8)
         self.caption = QLabel("预计输出")
         self.caption.setFont(theme.font(theme.SIZE_BODY))
         self.caption.setStyleSheet(f"color: {theme.SUB};")
-
         self.value = QLabel("—")
         self.value.setFont(theme.font(theme.SIZE_BODY, True))
+        top.addWidget(self.caption)
+        top.addWidget(self.value)
+        top.addStretch(1)
+        box.addLayout(top)
 
-        lay.addWidget(self.caption)
-        lay.addWidget(self.value)
-        lay.addStretch(1)
+        self.note = QLabel(self.NOTE)
+        self.note.setFont(theme.font(theme.SIZE_BODY))
+        self.note.setStyleSheet(f"color: {theme.MUTED};")
+        box.addWidget(self.note)
 
     def set_estimate(self, megabytes: float | None) -> None:
         self.value.setText(f"约 {megabytes:.0f} MB" if megabytes else "—")
@@ -69,12 +79,12 @@ class LevelsPanel(QWidget):
         root.addWidget(self.histogram, 2)
 
         root.addSpacing(20)
-        self.row_black = ParamRow("输入黑场", 0.0, 254.0, 0.0, 0)
+        self.row_black = ParamRow("黑场", 0.0, 254.0, 0.0, 0)
         self.row_gamma = ParamRow(
             "中间调", GAMMA_MIN, GAMMA_MAX, 1.00, 2,
             pos_from_value=lambda v: 0.5 ** v,
             value_from_pos=lambda p: math.log(max(p, 1e-6)) / math.log(0.5))
-        self.row_white = ParamRow("输入白场", 1.0, 255.0, 255.0, 0)
+        self.row_white = ParamRow("白场", 1.0, 255.0, 255.0, 0)
         for row in (self.row_black, self.row_gamma, self.row_white):
             root.addWidget(row)
         root.addSpacing(16)
