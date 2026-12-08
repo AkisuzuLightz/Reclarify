@@ -14,10 +14,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from reclarify.imaging import (  # noqa: E402
+from src.imaging import (  # noqa: E402
     analysis_image, apply_levels, auto_levels, build_lut, histogram_luma, jpeg_bytes, luma,
 )
-from reclarify.model import (  # noqa: E402
+from src.model import (  # noqa: E402
     LevelsParams, Project, load_project, project_path_for, save_project,
 )
 

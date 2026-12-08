@@ -15,7 +15,7 @@ _ASSETS: str | None = None
 
 
 def assets_dir() -> str:
-    """assets/ 的位置：源码运行时在项目根目录，打包后在 _internal 里。"""
+    """assets 目录：源码运行时在项目根目录，打包后在 _internal 里。"""
     global _ASSETS
     if _ASSETS is not None:
         return _ASSETS
@@ -46,7 +46,7 @@ def icon_path(name: str) -> str | None:
 
 
 def _colorize(data: bytes, color: str) -> bytes:
-    """把 currentColor 换成实际颜色并去掉 class，交由 QSvgRenderer 渲染。"""
+    # Replace currentColor with the target color, drop class attrs.
     text = data.decode("utf-8", "replace").replace("currentColor", color)
     return re.sub(r'\sclass="[^"]*"', "", text).encode("utf-8")
 
@@ -122,8 +122,8 @@ def app_icon() -> QIcon | None:
 
 
 def title_logo_pixmap(height: int) -> QPixmap | None:
-    """标题图：assets/pic/title_pic.png（1920×512 横版字标），按高度等比缩放。"""
-    path = os.path.join(assets_dir(), "pic", "title_pic.png")
+    """标题图：assets/pic/title_pic_shaded.png，按高度等比缩放。"""
+    path = os.path.join(assets_dir(), "pic", "title_pic_shaded.png")
     if not os.path.exists(path):
         return None
     pm = QPixmap(path)

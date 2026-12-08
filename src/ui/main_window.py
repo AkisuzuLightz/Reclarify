@@ -23,7 +23,8 @@ from . import button_icons, theme
 from .icons import title_logo_pixmap
 from .canvas import Canvas
 from .dialogs import (ExportProgress, choose, confirm_apply_all,
-                      error as show_error, info as show_info,
+                      error as show_error,
+                      info as show_info, success as show_success,
                       pending as show_pending, unsaved_choice)
 from .levels_panel import LevelsPanel
 from .thumb_panel import ThumbPanel
@@ -758,11 +759,11 @@ class MainWindow(QMainWindow):
                     show_error(self, "仍然失败", str(exc2))
                     return False
                 self._output_saved = True
-                show_info(self, "已保存", f"已保存到\n{target}")
+                show_success(self, "已保存", f"已保存到\n{target}")
                 return True
             return False
         self._output_saved = True
-        show_info(self, "已保存", f"已保存到\n{path}")
+        show_success(self, "已保存", f"已保存到\n{path}")
         return True
 
     def _back_to_editor(self) -> None:

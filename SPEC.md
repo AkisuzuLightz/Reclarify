@@ -158,7 +158,10 @@ Empty ──拖入/选择──> Loading ──> Editing ──渲染──> Ren
 | info    | 无          | 一般提示                                 |
 | warning | 三角感叹号  | 打开失败、渲染失败、保存失败、部分页跳过 |
 | pending | 问号        | 未保存关闭确认、全部应用确认、参数已重置 |
+| confirm | 对勾        | 保存成功                                 |
 | loading | 旋转 loader | 渲染进度                                 |
+
+图标 24px，与标题文字**垂直居中对齐**；标题行不留空位时不加图标。
 
 ### 5.6 图标
 
@@ -166,7 +169,7 @@ Empty ──拖入/选择──> Loading ──> Editing ──渲染──> Ren
 
 程序图标：`assets/icons/main.ico`，用于窗口图标（`QApplication.setWindowIcon`）和 exe 图标（打包 `--icon`），代码直接按尺寸取原生帧。
 
-标题 logo：`assets/pic/title_pic.png`（横版字标，当前为 1920×512），**整体替换顶栏的「Reclarify」文字标题**，高 32px 等比缩放（`icons.title_logo_pixmap()`）。资源缺失时退回文字标题。
+标题 logo：`assets/pic/title_pic_shaded.png`（横版字标，1920×512，带投影版本），**整体替换顶栏的「Reclarify」文字标题**，高 32px 等比缩放（`icons.title_logo_pixmap()`）。资源缺失时退回文字标题。
 
 ## 6. 导入与渲染
 
@@ -204,7 +207,7 @@ Windows 拖放要求拖动开始时已存在真实文件路径，因此必须先
 ## 8. 模块划分
 
 ```
-reclarify/
+src/
   app.py         入口；--selftest / --uitest 无界面自检
   model.py       LevelsParams / Project / 数据目录选择
   imaging.py     LUT / 亮度调整 / 直方图 / 自动黑白场 / JPEG

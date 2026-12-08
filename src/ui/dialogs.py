@@ -21,7 +21,8 @@ class MessageDialog(QDialog):
     kind 决定标题左侧的图标：warning / pending / 其他（不显示）。
     """
 
-    _ICON_FOR_KIND = {"warning": "warning", "pending": "pending"}
+    _ICON_FOR_KIND = {"warning": "warning", "pending": "pending",
+                      "confirm": "confirm"}
 
     def __init__(self, parent: QWidget | None, title: str, message: str,
                  detail: str = "", buttons: list[tuple[str, str, str]] | None = None,
@@ -39,20 +40,26 @@ class MessageDialog(QDialog):
         lay.setSpacing(10)
 
         head_row = QHBoxLayout()
+        head_row.setContentsMargins(0, 0, 0, 0)
         head_row.setSpacing(10)
+
+        head = QLabel(title)
+        head.setFont(theme.font(theme.SIZE_LARGE, True))
+        head.setWordWrap(True)
+
+        icon_label = QLabel()
+        icon_label.setFixedSize(24, 24)
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet("background: transparent;")
         icon_name = self._ICON_FOR_KIND.get(kind)
         if icon_name:
             icon = CACHE.get(icon_name, theme.TEXT)
             if icon is not None:
-                pic = QLabel()
-                pic.setPixmap(icon.pixmap(24, 24))
-                pic.setFixedSize(24, 24)
-                pic.setAlignment(Qt.AlignCenter)
-                head_row.addWidget(pic, 0, Qt.AlignTop)
-        head = QLabel(title)
-        head.setFont(theme.font(theme.SIZE_LARGE, True))
-        head.setWordWrap(True)
-        head_row.addWidget(head, 1)
+                icon_label.setPixmap(icon.pixmap(24, 24))
+
+        # 图标和标题都垂直居中：图标恰好对齐标题首行的视觉中心
+        head_row.addWidget(icon_label, 0, Qt.AlignVCenter)
+        head_row.addWidget(head, 1, Qt.AlignVCenter)
         lay.addLayout(head_row)
 
         body = QLabel(message)
@@ -110,6 +117,11 @@ def info(parent: QWidget | None, title: str, message: str, detail: str = "") -> 
     choose(parent, title, message, detail, [("ok", "好的", "primary")])
 
 
+def success(parent: QWidget | None, title: str, message: str, detail: str = "") -> None:
+    """成功提示，标题左侧显示 confirm 图标。"""
+    choose(parent, title, message, detail, [("ok", "好的", "primary")], kind="confirm")
+
+
 def error(parent: QWidget | None, title: str, message: str, detail: str = "") -> None:
     """报错弹窗，标题左侧显示 warning 图标。"""
     choose(parent, title, message, detail, [("ok", "知道了", "primary")], kind="warning")
@@ -138,8 +150,8 @@ def unsaved_choice(parent: QWidget) -> str:
     return choose(
         parent,
         "还有未保存的文件",
-        "这次渲染的 PDF 还没有保存。直接关闭的话，临时文件会被删除。",
-        "可以先「保存到…」选一个位置，再关闭。",
+        "本次渲染的 PDF 尚未保存，若直接关闭，临时文件将被删除。",
+        "",
         [("save", "保存到…", "primary"),
          ("close", "直接关闭", "secondary"),
          ("cancel", "取消", "secondary")],

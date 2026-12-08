@@ -13,15 +13,15 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import reclarify  # noqa: E402,F401  把 vendor/ 放进 sys.path
+import src  # noqa: E402,F401  把 vendor/ 放进 sys.path
 import numpy as np  # noqa: E402
 from PySide6.QtGui import QFontDatabase  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from reclarify.imaging import analysis_image, histogram_luma  # noqa: E402
-from reclarify.model import LevelsParams  # noqa: E402
-from reclarify.ui import theme  # noqa: E402
-from reclarify.ui.main_window import MainWindow  # noqa: E402
+from src.imaging import analysis_image, histogram_luma  # noqa: E402
+from src.model import LevelsParams  # noqa: E402
+from src.ui import theme  # noqa: E402
+from src.ui.main_window import MainWindow  # noqa: E402
 
 SHOTS = os.path.join(ROOT, "design")
 
@@ -114,7 +114,7 @@ def main() -> int:
     # 应用到全部页（确认框在离屏环境里替换成直接同意）
     win._back_to_editor()
     pump(app, 0.3)
-    import reclarify.ui.main_window as mw
+    import src.ui.main_window as mw
     mw.confirm_apply_all = lambda *a, **k: True
     win._on_apply_all()
     pump(app, 0.3)

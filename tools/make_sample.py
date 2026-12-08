@@ -7,7 +7,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import reclarify  # noqa: E402,F401  把 vendor/ 放进 sys.path
+import src  # noqa: E402,F401  把 vendor/ 放进 sys.path
 import pymupdf  # noqa: E402
 
 OUT = os.path.join(ROOT, "samples", "sample.pdf")
