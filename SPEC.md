@@ -2,7 +2,7 @@
 
 > Reclarify — 让每一页重新变得清晰。
 
-面向开发者。当前版本 0.2.0。使用与打包见 [README.md](README.md)。
+面向开发者。当前版本 0.2.0（见 git tag `v0.2.0`）。使用与打包见 [README.md](README.md)。
 
 ---
 
