@@ -17,7 +17,7 @@ python tools\fetch_build.py     :: 首次打包前需要，下载 PyInstaller
 ```
 src/                源代码（Python 包，名为 src）
   app.py            入口；--selftest / --uitest 无界面自检
-  model.py          色阶参数、项目存档、数据目录选择
+  model.py          色阶参数、数据目录选择
   imaging.py        LUT / 亮度调整 / 直方图 / 自动黑白场 / JPEG 编码
   renderer.py       PyMuPDF 渲染
   exporter.py       导出合并、临时目录挑选与清理
@@ -34,8 +34,8 @@ src/                源代码（Python 包，名为 src）
     dialogs.py       四类弹窗与渲染进度
     main_window.py   三栏布局、状态机、拖放、渲染线程
 assets/
-  icons/           按钮图标（SVG）+ 程序图标 main.ico
-  pic/             标题图等
+  icons/           按钮图标（SVG）+ 程序图标 main.ico + 标题图 logo.svg
+docs/              文档配图（README 里引用的流程图与截图）
 tools/             依赖下载、示例生成、冒烟测试、打包
 tests/             核心单元测试
 design/            运行截图（由 `tools\smoke_ui.py` 生成）
@@ -47,7 +47,7 @@ dist/              打包产物（由 `tools\build_exe.py` 生成）
 
 ```bat
 python run.py                       :: 源码运行
-python -m unittest discover -s tests -v    :: 25 项单元测试
+python -m unittest discover -s tests -v    :: 24 项单元测试
 python tools\smoke_ui.py                   :: 离屏跑完整界面并截图到 design/
 python tools\make_sample.py                :: 生成示例 PDF
 ```
