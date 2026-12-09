@@ -293,8 +293,9 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Reclarify")
-        self.resize(1440, 900)
-        self.setMinimumSize(1120, 720)
+        # 启动即为最小尺寸；最小尺寸按“右栏不挤压”收紧（左栏 236 + 右栏 340 + 画布 380）
+        self.setMinimumSize(980, 680)
+        self.resize(self.minimumSize())
         self.setAcceptDrops(True)
         self.setStyleSheet(theme.STYLESHEET)
         self.setFont(theme.font(theme.SIZE_BODY))

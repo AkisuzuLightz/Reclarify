@@ -122,7 +122,19 @@ class Canvas(QWidget):
     def set_hints_visible(self, visible: bool) -> None:
         if self._hints_visible != visible:
             self._hints_visible = visible
+            self._reposition_zoom_bar()
             self.update()
+
+    def _reposition_zoom_bar(self) -> None:
+        bar = self.zoom_bar
+        bar.adjustSize()
+        bar_y = int(self.height() - bar.height() - 20)
+        hints_w = self._hint_block_width() if self._hints_visible else 0
+        left = hints_w + 8
+        right = self.width() - 8
+        span = right - left - bar.width()
+        x = left + span / 2 if span > 0 else right - bar.width()
+        bar.move(int(max(hints_w + 8, x)), bar_y)
 
     def clear(self) -> None:
         self._raw = None
@@ -184,6 +196,14 @@ class Canvas(QWidget):
 
     HINTS = ("按住左键：拖动", "按住空格键：原图", "滚轮：翻页", "Ctrl + 滚轮：缩放")
 
+    HINT_MARGIN = 20.0     # 说明文字左边距
+    HINT_WIDTH = 150.0     # 说明文字区域宽度（用于给缩放条让位）
+    HINT_BOTTOM = 16.0     # 距画布底部
+
+    def _hint_block_width(self) -> float:
+        """左下角说明区域占用的总宽度（含左右留白）。"""
+        return self.HINT_MARGIN + self.HINT_WIDTH
+
     def _paint_hints(self, p: QPainter) -> None:
         if not self._hints_visible:
             return
@@ -191,11 +211,12 @@ class Canvas(QWidget):
         p.setFont(theme.font(theme.SIZE_SMALL))
         fm = p.fontMetrics()
         line_h = fm.height() + 3
-        x = 20.0
-        y = self.height() - 16 - line_h * len(self.HINTS)
+        x = self.HINT_MARGIN
+        y = self.height() - self.HINT_BOTTOM - line_h * len(self.HINTS)
         p.setPen(theme.color(theme.MUTED))
         for text in self.HINTS:
-            p.drawText(QRectF(x, y, 260, line_h), Qt.AlignLeft | Qt.AlignVCenter, text)
+            p.drawText(QRectF(x, y, self.HINT_WIDTH, line_h),
+                       Qt.AlignLeft | Qt.AlignVCenter, text)
             y += line_h
 
     def resizeEvent(self, event) -> None:  # noqa: N802
@@ -206,7 +227,14 @@ class Canvas(QWidget):
             self._clamp_pan()
         bar = self.zoom_bar
         bar.adjustSize()
-        bar.move(int((self.width() - bar.width()) / 2), int(self.height() - bar.height() - 20))
+        bar_y = int(self.height() - bar.height() - 20)
+        hints_w = self._hint_block_width() if self._hints_visible else 0
+        # 在“说明文字右边 → 画布右边”之间居中；空间不够就贴右侧
+        left = hints_w + 8
+        right = self.width() - 8
+        span = right - left - bar.width()
+        x = left + span / 2 if span > 0 else right - bar.width()
+        bar.move(int(max(hints_w + 8, x)), bar_y)
 
     def _clamp_pan(self) -> None:
         img = self._raw

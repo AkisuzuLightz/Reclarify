@@ -122,7 +122,33 @@ def app_icon() -> QIcon | None:
 
 
 def title_logo_pixmap(height: int) -> QPixmap | None:
-    """标题图：assets/pic/title_pic.png，按高度等比缩放。"""
+    """标题图：优先 assets/icons/logo.svg（矢量，清晰），退回 assets/pic/title_pic.png。
+
+    SVG 没有固定像素尺寸，按目标高度和 viewBox 比例算出宽度后直接渲染，
+    这样高 DPI 屏幕上也是锐利的。
+    """
+    svg_path = os.path.join(assets_dir(), "icons", "logo.svg")
+    if os.path.exists(svg_path):
+        try:
+            with open(svg_path, "rb") as fp:
+                data = fp.read()
+            renderer = QSvgRenderer(QByteArray(data))
+            if renderer.isValid():
+                vb = renderer.viewBoxF()
+                if vb.width() > 0 and vb.height() > 0:
+                    width = max(1, int(round(height * vb.width() / vb.height())))
+                else:
+                    width = height * 3
+                pm = QPixmap(width, height)
+                pm.fill(Qt.transparent)
+                painter = QPainter(pm)
+                painter.setRenderHint(QPainter.Antialiasing)
+                renderer.render(painter, QRectF(0, 0, width, height))
+                painter.end()
+                return pm
+        except Exception:  # noqa: BLE001
+            pass
+
     path = os.path.join(assets_dir(), "pic", "title_pic.png")
     if not os.path.exists(path):
         return None
