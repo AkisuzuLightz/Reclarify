@@ -1,16 +1,13 @@
-"""参数模型与项目存档。
+"""参数模型。
 
 色阶参数只有三个：输入黑场、中间调（Gamma）、输入白场。
 输出范围固定 0-255，因此不存在输出黑/白场。
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import math
 import os
 import sys
-import time
 from dataclasses import dataclass, field, replace
 
 MIN_SPAN = 8.0          # 白场与黑场之间的最小间隔
@@ -37,9 +34,6 @@ def fraction_to_gamma(frac: float) -> float:
     lo, hi = math.log(GAMMA_SLIDER_MIN), math.log(GAMMA_SLIDER_MAX)
     return _clamp(math.exp(lo + _clamp(frac, 0.0, 1.0) * (hi - lo)),
                   GAMMA_SLIDER_MIN, GAMMA_SLIDER_MAX)
-
-PROJECT_VERSION = 1
-
 
 def _clamp(v: float, lo: float, hi: float) -> float:
     return lo if v < lo else hi if v > hi else v
@@ -141,10 +135,9 @@ class Project:
         self.global_params = params
         self.overrides.clear()
 
-    # ---- 序列化 ----
+    # ---- 快照（仅用于导出时深拷贝参数，不落盘） ----
     def to_dict(self) -> dict:
         return {
-            "version": PROJECT_VERSION,
             "source": os.path.abspath(self.source_path),
             "source_size": self.source_size,
             "source_mtime": self.source_mtime,
@@ -165,13 +158,6 @@ class Project:
                        for k, v in (d.get("overrides") or {}).items()},
         )
 
-    def source_matches(self) -> bool:
-        """源文件是否与记录一致（大小与修改时间）。"""
-        try:
-            st = os.stat(self.source_path)
-        except OSError:
-            return False
-        return st.st_size == self.source_size and abs(st.st_mtime - self.source_mtime) < 1.0
 
 
 # ---------------------------------------------------------------- 存档位置
@@ -223,53 +209,12 @@ def app_data_dir() -> str:
     return _DATA_DIR
 
 
-def projects_dir() -> str:
-    return os.path.join(app_data_dir(), "projects")
-
-
 def temp_dir() -> str:
     return os.path.join(app_data_dir(), "temp")
 
 
-def project_path_for(source_path: str) -> str:
-    """按源文件绝对路径的哈希存放，避免污染源目录、也不必处理只读目录。"""
-    digest = hashlib.sha1(os.path.abspath(source_path).lower().encode("utf-8")).hexdigest()[:16]
-    return os.path.join(projects_dir(), f"{digest}.json")
-
-
-def save_project(project: Project) -> str:
-    path = project_path_for(project.source_path)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fp:
-        json.dump(project.to_dict(), fp, ensure_ascii=False, indent=2)
-    os.replace(tmp, path)
-    return path
-
-
-def load_project(source_path: str) -> Project | None:
-    path = project_path_for(source_path)
-    if not os.path.exists(path):
-        return None
-    try:
-        with open(path, encoding="utf-8") as fp:
-            data = json.load(fp)
-        if data.get("version") != PROJECT_VERSION:
-            return None
-        project = Project.from_dict(data)
-    except (OSError, ValueError, TypeError):
-        return None
-    return project if project.source_matches() else None
-
-
-def forget_project(source_path: str) -> None:
-    try:
-        os.remove(project_path_for(source_path))
-    except OSError:
-        pass
-
-
 def new_session_temp_dir() -> str:
+    import time
     path = os.path.join(temp_dir(), f"{int(time.time())}-{os.getpid()}")
     os.makedirs(path, exist_ok=True)
     return path

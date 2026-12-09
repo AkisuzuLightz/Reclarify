@@ -18,7 +18,7 @@ from src.imaging import (  # noqa: E402
     analysis_image, apply_levels, auto_levels, build_lut, histogram_luma, jpeg_bytes, luma,
 )
 from src.model import (  # noqa: E402
-    LevelsParams, Project, load_project, project_path_for, save_project,
+    LevelsParams, Project,
 )
 
 
@@ -190,37 +190,6 @@ class TestProject(unittest.TestCase):
         self.assertEqual(pr.overrides, {})
         self.assertEqual(pr.global_params, new)
 
-    def test_roundtrip_in_temp_home(self):
-        old_home = os.environ.get("RECLARIFY_HOME")
-        tmp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_tmp_roundtrip")
-        shutil.rmtree(tmp, ignore_errors=True)
-        os.makedirs(tmp, exist_ok=True)
-        os.environ["RECLARIFY_HOME"] = tmp
-        try:
-            src = os.path.join(tmp, "src.pdf")
-            with open(src, "wb") as fp:
-                fp.write(b"%PDF-1.4 fake")
-            st = os.stat(src)
-            pr = Project(src, st.st_size, st.st_mtime, page_count=2)
-            pr.set_params(1, LevelsParams(black=12, white=230, gamma=1.1))
-            save_project(pr)
-
-            loaded = load_project(src)
-            self.assertIsNotNone(loaded)
-            self.assertEqual(loaded.params_for(1), pr.params_for(1))
-            self.assertTrue(loaded.source_matches())
-
-            # 源文件变了就不能复用
-            with open(src, "ab") as fp:
-                fp.write(b"more")
-            self.assertIsNone(load_project(src))
-            self.assertTrue(os.path.exists(project_path_for(src)))
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-            if old_home is None:
-                os.environ.pop("RECLARIFY_HOME", None)
-            else:
-                os.environ["RECLARIFY_HOME"] = old_home
 
 
 if __name__ == "__main__":

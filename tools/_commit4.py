@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""提交：移除参数存档、恢复缩放条居中、最小窗口 1280x720。"""
+"""提交：彻底删除参数存档代码；最小窗口 1080x720。"""
 import subprocess
 import sys
 
 ROOT = r"D:\Develop\Reclarify"
-MSG = """Remove parameter persistence; center zoom bar; min window 1280x720
+MSG = """Remove parameter archive code entirely; min window 1080x720
 
-- Parameters are no longer saved between sessions: reopening a file always
-  starts from defaults, so a badly edited file can be reset by reopening it.
-- Revert the zoom-bar offset logic; keep it centered. Hint text may be
-  partially covered at narrow widths, which is acceptable.
-- Minimum window size set to 1280x720 (start at that size).
+- Delete save_project / load_project / project_path_for / projects_dir /
+  source_matches / PROJECT_VERSION and their imports from model.py
+- Project.to_dict/from_dict kept (used only for the export-time snapshot)
+- Drop the archive round-trip unit test (24 tests remain)
+- Minimum window size 1080x720
 """
 sys.stdout.reconfigure(encoding="utf-8")
 

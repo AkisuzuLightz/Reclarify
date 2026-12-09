@@ -292,8 +292,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Reclarify")
-        # 启动即为最小尺寸；最小尺寸固定 1280x720
-        self.setMinimumSize(1280, 720)
+        # 启动即为最小尺寸；最小尺寸固定 1080x720
+        self.setMinimumSize(1080, 720)
         self.resize(self.minimumSize())
         self.setAcceptDrops(True)
         self.setStyleSheet(theme.STYLESHEET)
