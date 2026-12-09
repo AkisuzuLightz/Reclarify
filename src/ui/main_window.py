@@ -16,8 +16,7 @@ from ..exporter import (ExportCancelled, ExportResult, cleanup_session,
                         export_name_for, export_pdf, sweep_old_temp,
                         temp_output_path)
 from ..imaging import analysis_image, apply_levels, auto_levels, histogram_luma, jpeg_bytes
-from ..model import (LevelsParams, Project, load_project, project_path_for,
-                     save_project)
+from ..model import LevelsParams, Project
 from ..renderer import PdfDocument, PdfError, PdfPasswordError, open_pdf
 from . import button_icons, theme
 from .icons import title_logo_pixmap
@@ -293,8 +292,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Reclarify")
-        # 启动即为最小尺寸；最小尺寸按“右栏不挤压”收紧（左栏 236 + 右栏 340 + 画布 380）
-        self.setMinimumSize(980, 680)
+        # 启动即为最小尺寸；最小尺寸固定 1280x720
+        self.setMinimumSize(1280, 720)
         self.resize(self.minimumSize())
         self.setAcceptDrops(True)
         self.setStyleSheet(theme.STYLESHEET)
@@ -318,11 +317,6 @@ class MainWindow(QMainWindow):
         self._preview_timer.setSingleShot(True)
         self._preview_timer.setInterval(25)
         self._preview_timer.timeout.connect(self._flush_preview)
-
-        self._save_timer = QTimer(self)
-        self._save_timer.setSingleShot(True)
-        self._save_timer.setInterval(700)
-        self._save_timer.timeout.connect(self._save_project)
 
         central = QWidget()
         root = QVBoxLayout(central)
@@ -473,15 +467,10 @@ class MainWindow(QMainWindow):
             name, Qt.ElideMiddle, 520))
         self.lbl_file.setToolTip(path)
 
-        project = load_project(path)
-        if project is not None and project.page_count == doc.page_count:
-            self.project = project
-        else:
-            if os.path.exists(project_path_for(path)):
-                show_pending(self, "参数已重置",
-                             "源文件已变化，之前的参数无法套用，已重新开始。")
-            st = os.stat(path)
-            self.project = Project(path, st.st_size, st.st_mtime, doc.page_count)
+        # 不读历史存档：每次打开都从默认参数开始。
+        # 改坏了想恢复，重新打开文件即可。
+        st = os.stat(path)
+        self.project = Project(path, st.st_size, st.st_mtime, doc.page_count)
 
         self.thumbs.build(doc.page_count)
         self.thumbs.refresh_modifiers(set(self.project.overrides))
@@ -568,7 +557,6 @@ class MainWindow(QMainWindow):
         self.thumbs.set_modified(self.current, self.project.is_overridden(self.current))
         self._pending_params = params
         self._preview_timer.start()
-        self._save_timer.start()
 
     def _flush_preview(self) -> None:
         if self._pending_params is None:
@@ -578,7 +566,6 @@ class MainWindow(QMainWindow):
 
     def _on_params_committed(self) -> None:
         self._update_estimate()
-        self._save_timer.start()
 
     def _on_auto(self) -> None:
         if self._raw is None:
@@ -598,7 +585,6 @@ class MainWindow(QMainWindow):
         self.levels.set_params(params)
         self._refresh_preview(params)
         self._update_estimate()
-        self._save_project()
 
     def _on_apply_all(self) -> None:
         if self.project is None:
@@ -608,7 +594,6 @@ class MainWindow(QMainWindow):
             return
         self.project.apply_to_all(self.levels.params())
         self.thumbs.refresh_modifiers(set())
-        self._save_project()
 
     # ---- 预计体积 ----
     def _update_estimate(self) -> None:
@@ -647,7 +632,6 @@ class MainWindow(QMainWindow):
     def _start_export(self) -> None:
         if self.doc is None or self.project is None:
             return
-        self._save_project()
         # 上一次导出的临时文件已经用不上了，先清掉
         cleanup_session(self._output_path)
 
@@ -787,14 +771,6 @@ class MainWindow(QMainWindow):
         self.open_dialog()
 
     # ---- 存档 ----
-    def _save_project(self) -> None:
-        if self.project is None:
-            return
-        try:
-            save_project(self.project)
-        except OSError:
-            pass
-
     # ---- 拖放 ----
     @staticmethod
     def _pdf_from_mime(mime) -> str | None:
@@ -861,7 +837,6 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
 
-        self._save_project()
         if self._export_worker is not None:
             self._export_worker.cancel()
             if not self._export_worker.wait(5000):

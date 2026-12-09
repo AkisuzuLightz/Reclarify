@@ -1,19 +1,20 @@
 # -*- coding: utf-8 -*-
-"""提交本轮改动。"""
+"""提交：移除参数存档、恢复缩放条居中、最小窗口 1280x720。"""
 import subprocess
 import sys
 
 ROOT = r"D:\Develop\Reclarify"
-MSG = """UI: logo.svg title, start at minimum size, hint/zoom-bar overlap
+MSG = """Remove parameter persistence; center zoom bar; min window 1280x720
 
-- Title logo renders assets/icons/logo.svg (vector, crisp); PNG kept as fallback
-- Window opens at minimum size; minimum reduced to 980x680 (right panel not squeezed)
-- Bottom-left hints no longer overlapped by zoom bar at narrow widths
+- Parameters are no longer saved between sessions: reopening a file always
+  starts from defaults, so a badly edited file can be reset by reopening it.
+- Revert the zoom-bar offset logic; keep it centered. Hint text may be
+  partially covered at narrow widths, which is acceptable.
+- Minimum window size set to 1280x720 (start at that size).
 """
 sys.stdout.reconfigure(encoding="utf-8")
 
-for args in (["git", "add", "-A"],
-             ["git", "commit", "-m", MSG]):
+for args in (["git", "add", "-A"], ["git", "commit", "-m", MSG]):
     r = subprocess.run(args, cwd=ROOT, text=True, capture_output=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
