@@ -6,13 +6,11 @@ _把 PDF 逐页渲染成图片，调亮度色阶，再合并回一个新的 PDF�
 
 适合整理扫描件和电子版文档：统一提对比、去掉灰底，输出干净、可打印的 PDF。
 
-给 PDF 逐页调色阶，过去，需要先把 PDF 每页拆成图片，用 Photoshop 等大型图像编辑软件逐页调整，再合并回 PDF——步骤多到让人抓狂。
-
-![不加 Reclarify 的流程：拆分成图片 → 逐页调整色阶 → 再合并回 PDF](docs/fig1.png)
+给 PDF 逐页调色阶，过去，需要先把 PDF 每页拆成图片，用 Photoshop 等大型图像编辑软件逐页调整，再合并回 PDF——步骤曾多到让人抓狂。
 
 而 Reclarify 把这三步收进一个窗口：
 
-![用 Reclarify：一个应用程序搞定](docs/fig2.png)
+![不加 Reclarify 的流程：拆分成图片 → 逐页调整色阶 → 再合并回 PDF。而用 Reclarify：一个应用程序搞定！](docs/contract.png)
 
 ## 特点
 
